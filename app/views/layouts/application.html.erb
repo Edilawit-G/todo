@@ -4,19 +4,112 @@
     <title>Todo App</title>
     <%= csrf_meta_tags %>
     <%= stylesheet_link_tag 'application' %>
+    <style>
+      header {
+        background-color: #f8f9fa;
+        padding: 15px;
+        margin-bottom: 20px;
+        border-bottom: 1px solid #e9ecef;
+      }
+      .greeting {
+        font-size: 1.2em;
+        font-weight: bold;
+        color: #007bff;
+        margin-bottom: 10px;
+      }
+      .nav-links {
+        display: flex;
+        justify-content: center;
+        margin: 10px 0;
+      }
+      
+      .nav-links a {
+        margin: 0 10px;
+        padding: 5px 10px;
+        text-decoration: none;
+        border-radius: 4px;
+      }
+      
+      .login-link, .signup-link {
+        color: #007bff;
+      }
+      
+      .logout-link {
+        color: #dc3545;
+      }
+      
+      .nav-links a:hover {
+        background-color: #f8f9fa;
+      }
+      
+      .visit-stats {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.9em;
+        color: #6c757d;
+      }
+      footer {
+        margin-top: 30px;
+        padding: 15px;
+        border-top: 1px solid #e9ecef;
+        text-align: center;
+        font-size: 0.9em;
+        color: #6c757d;
+      }
+      
+      .flash-message {
+        padding: 10px 15px;
+        margin-bottom: 20px;
+        border-radius: 4px;
+        font-weight: bold;
+      }
+      
+      .flash-message.notice {
+        background-color: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+      }
+      
+      .flash-message.alert {
+        background-color: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+      }
+    </style>
   </head>
   <body>
     <header>
+      <div class="greeting"><%= time_based_greeting %> <%= current_user ? current_user.email : 'Guest' %></div>
       <h1>Todo Application</h1>
-      <p>Visit count: <%= @visit_count %></p>
+      <div class="nav-links">
+        <% if logged_in? %>
+          <%= link_to "Todos", todos_path %>
+          <%= button_to "Logout", logout_path, method: :delete, class: "logout-link", form: { style: "display: inline-block;" } %>
+        <% else %>
+          <%= link_to "Login", login_path, class: "login-link" %>
+          <%= link_to "Sign Up", signup_path, class: "signup-link" %>
+        <% end %>
+      </div>
+      <div class="visit-stats">
+        <p>Total visits: <%= @visit_count %></p>
+        <% current_page = "#{controller_name}##{action_name}" %>
+        <p>This page visits: <%= page_visits[current_page] || 0 %></p>
+        <p>Last visited: <%= time_ago_in_words(@last_visited) %></p>
+      </div>
     </header>
 
     <main>
+      <% flash.each do |type, message| %>
+        <div class="flash-message <%= type %>">
+          <%= message %>
+        </div>
+      <% end %>
+      
       <%= yield %>
     </main>
 
     <footer>
-      <p>Last visited: <%= session[:last_visited] %></p>
+      <p>Todo Application &copy; <%= Time.current.year %></p>
     </footer>
   </body>
 </html>

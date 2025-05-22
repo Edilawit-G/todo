@@ -1,14 +1,15 @@
 class TodosController < ApplicationController
+  skip_before_action :authenticate_user, only: [:index], if: -> { !session[:user_id] }
   before_action :set_todo, only: %i[ show edit update destroy ]
 
   # GET /todos or /todos.json
   def index
-    session[:last_visited] = Time.current
-    session[:visit_count] ||= 0
-    session[:visit_count] += 1
-    @visit_count = session[:visit_count]
-
-    @todos = Todo.all
+    if logged_in?
+      @todos = current_user.todos
+    else
+      @todos = []
+      flash.now[:notice] = "Welcome! Please sign up or log in to manage your todos."
+    end
   end
 
   # GET /todos/1 or /todos/1.json
@@ -26,7 +27,8 @@ class TodosController < ApplicationController
 
   # POST /todos or /todos.json
   def create
-    @todo = Todo.new(todo_params)
+    @todo = current_user.todos.build(todo_params)
+    # Status is automatically set to pending (0) by the model
 
     respond_to do |format|
       if @todo.save
@@ -70,6 +72,6 @@ class TodosController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def todo_params
-      params.expect(todo: [ :title, :description, :status ])
+      params.expect(todo: [ :title, :description ])
     end
 end
